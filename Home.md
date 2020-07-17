@@ -1,5 +1,4 @@
-Welcome to the swift-log wiki!
-# swift-log
+# Overview
 
 This repo supports Swift's logging
 
