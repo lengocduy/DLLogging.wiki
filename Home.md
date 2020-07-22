@@ -1,18 +1,23 @@
 # Overview
 
-This repo supports Swift's logging
+An abstract Logging Framework supports:
 
-1. Console Logging
-   * PrintLogging: Swift's **print**
-   * PrintDebugLogging: Swift's **debugPrint**
-2. File Logging
-   * Write the log message to file.
-   * It flushes the content as Data with a UTF-8 encoding and call back to client for process each configured TimeInterval and clear content **[WIP]**.
+- Unified Logging.
+- Modularize, Centralize Logging.
+- Plugin the new logging easier.
+- Fully customize format logging's message.
+- Built-in Loggings
+  - Console Logging
+    - PrintLogging: Swift's print.
+    - PrintDebugLogging: Swift's debugPrint.
+  - File Logging
+    - Write the log message to file.
+    - It flushes the content as Data with a UTF-8 encoding and call back to client for process each configured TimeInterval and clear content.
 
 ## Platform Supports
 1. iOS: 11+
 2. iPadOS: 13+ (on September 19, 2019 at WWDC, rebranded as "iPadOS")
-3. MacOS: 10.14.4+ (macOS Mojave and above) **[WIP]**
+3. MacOS: 10.15 (macOS Catalina and above)
 
 ## Log Level supports
 
@@ -30,15 +35,19 @@ This repo supports Swift's logging
 - [Contributing to a Project](https://git-scm.com/book/en/v2/GitHub-Contributing-to-a-Project)
 
 ## Requirements
+
 - Xcode 11+
 - Swift 5.0+
 
 ## How
+
 ### Setup
-1. Use Framework's default setup
+
+1. Use Framework's default setup.
+
 ```
 import UIKit
-import Logging
+import DLLogging
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -50,10 +59,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 }
 ```
-2. Use supported Loggings
+
+2. Use supported Loggings.
+
 ```
 import UIKit
-import Logging
+import DLLogging
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -69,10 +80,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 }
 ```
-3. Add your custom Logging
+
+3. Add your custom Logging.
+
 ```
 import UIKit
-import Logging
+import DLLogging
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -88,20 +101,22 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
 /// Your custom Logging.
 final class TestLogging: BaseLogging {
+    let logger = OSLog.init(subsystem: "com.domain.loggingdemo", category: "main")  
     override func receiveMessage(_ message: LogMessage) {
         if let formattedMessage = logFormatter?.formatMessage(message) {
-            print(formattedMessage)
-            print("Add your more logic here if you want")
+            os_log("%@", log: logger, type: OSLogType.debug, formattedMessage)
         } else {
-            print("Add your logic to handle this message: \(message.text)")
+            os_log("Your message %@", message.text)
         }
     }
 }
 ```
-4. Add your custom Formatter
+
+4. Add your custom Formatter.
+
 ```
 import UIKit
-import Logging
+import DLLogging
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -122,7 +137,9 @@ final class CustomLoggingFormatter: LogFormatter {
     }
 }
 ```
+
 ### Use
+
 ```
 /// Invoke
 Log.info(message: "info")
@@ -143,14 +160,14 @@ Log.severe(message: "severe")
 
 ## Installation
 
-There are three ways to install `swift-log`
+There are three ways to install `DLLogging`
 
 ### CocoaPods
 
 Just add to your project's `Podfile`:
 
 ```
-pod 'Logging', :git => 'https://github.com/lengocduy/swift-log.git'
+pod 'DLLogging', '~> 1.1'
 ```
 
 ### Carthage
@@ -158,7 +175,7 @@ pod 'Logging', :git => 'https://github.com/lengocduy/swift-log.git'
 Add following to `Cartfile`:
 
 ```
-github "lengocduy/swift-log"
+github "lengocduy/DLLogging"
 ```
 
 ### Swift Package Manager
@@ -174,13 +191,13 @@ let package = Package(
         name: "TestLogging",
 
         dependencies: [
-            .package(url: "https://github.com/lengocduy/swift-log.git", from: "1.0.0"),
+            .package(url: "https://github.com/lengocduy/DLLogging.git", from: "1.1.0"),
         ],
 
         targets: [
             .target(
                     name: "TestLogging",
-                    dependencies: ["Logging"])
+                    dependencies: ["DLLogging"])
         ]
 )
 
@@ -188,7 +205,8 @@ let package = Package(
 
 ## Architecture
 
-![Architecture](https://github.com/lengocduy/swift-log/blob/master/ArchDiagram.png)
+![Architecture](https://raw.githubusercontent.com/lengocduy/DLLogging/master/ArchDiagram.png)
 
 ## Interaction Flow
-![Interaction Flow](https://github.com/lengocduy/swift-log/blob/master/InteractionFlow.png)
+
+![Interaction Flow](https://raw.githubusercontent.com/lengocduy/DLLogging/master/InteractionFlow.png)
